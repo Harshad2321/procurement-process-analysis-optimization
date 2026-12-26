@@ -1,0 +1,13 @@
+{
+  "items": 251734,
+  "events": 1595923,
+  "edits": 26489,
+  "touches": 32911,
+  "eligible": 182690,
+  "tested": 151621,
+  "gaps": 214,
+  "misses": 84176,
+  "labels": 34150,
+  "flags": 679,
+  "median": 76.96944444444445
+}

@@ -1,0 +1,16 @@
+{
+  "sha256": "af63bc687fc4152f2123b05c3af7772b37ef3fce2d3f67f812666c9e356baae7",
+  "bytes": 728558522,
+  "seconds": 19.94411670003319,
+  "python": "3.12.10",
+  "duckdb": "2.0.1",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "threads": 16,
+  "counts": [
+    251734,
+    1595923
+  ],
+  "model_seconds": 4.5005136000108905,
+  "mart_bytes": 160706560
+}

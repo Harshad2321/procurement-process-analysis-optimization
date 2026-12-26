@@ -1,0 +1,13 @@
+data/
+__pycache__/
+node_modules/
+*.tmp
+.venv/
+*.log
+.env
+test-results/
+
+*.inspect.ndjson
+*.bundle
+*.zip
+~$*

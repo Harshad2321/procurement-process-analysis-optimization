@@ -1,0 +1,286 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="CaseStudy" targetNamespace="urn:procurement:routes">
+  <bpmn:process id="future" isExecutable="false" name="Future procurement routes">
+    <bpmn:startEvent id="Start" name="">
+      <bpmn:outgoing>Start_Create</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Create" name="Check price and pack size, then create item">
+      <bpmn:incoming>Start_Create</bpmn:incoming>
+      <bpmn:outgoing>Create_Route</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Route" name="Route">
+      <bpmn:incoming>Create_Route</bpmn:incoming>
+      <bpmn:outgoing>Route_Task0_0</bpmn:outgoing>
+      <bpmn:outgoing>Route_Task1_0</bpmn:outgoing>
+      <bpmn:outgoing>Route_Task2_0</bpmn:outgoing>
+      <bpmn:outgoing>Route_Task3_0</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Start_Create" sourceRef="Start" targetRef="Create" name="" />
+    <bpmn:sequenceFlow id="Create_Route" sourceRef="Create" targetRef="Route" name="" />
+    <bpmn:task id="Task0_0" name="Record goods receipt">
+      <bpmn:incoming>Route_Task0_0</bpmn:incoming>
+      <bpmn:outgoing>Task0_0_Task0_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Route_Task0_0" sourceRef="Route" targetRef="Task0_0" name="GR first" />
+    <bpmn:task id="Task0_1" name="Record invoice receipt">
+      <bpmn:incoming>Task0_0_Task0_1</bpmn:incoming>
+      <bpmn:outgoing>Task0_1_Task0_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task0_0_Task0_1" sourceRef="Task0_0" targetRef="Task0_1" name="" />
+    <bpmn:task id="Task0_2" name="Review match and reversal links">
+      <bpmn:incoming>Task0_1_Task0_2</bpmn:incoming>
+      <bpmn:outgoing>Task0_2_Task0_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task0_1_Task0_2" sourceRef="Task0_1" targetRef="Task0_2" name="" />
+    <bpmn:task id="Task0_3" name="Check due date">
+      <bpmn:incoming>Task0_2_Task0_3</bpmn:incoming>
+      <bpmn:outgoing>Task0_3_Task0_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task0_2_Task0_3" sourceRef="Task0_2" targetRef="Task0_3" name="" />
+    <bpmn:task id="Task0_4" name="Clear invoice">
+      <bpmn:incoming>Task0_3_Task0_4</bpmn:incoming>
+      <bpmn:outgoing>Task0_4_End0</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task0_3_Task0_4" sourceRef="Task0_3" targetRef="Task0_4" name="" />
+    <bpmn:endEvent id="End0" name="">
+      <bpmn:incoming>Task0_4_End0</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Task0_4_End0" sourceRef="Task0_4" targetRef="End0" name="" />
+    <bpmn:task id="Task1_0" name="Record goods and invoice receipts in either order">
+      <bpmn:incoming>Route_Task1_0</bpmn:incoming>
+      <bpmn:outgoing>Task1_0_Task1_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Route_Task1_0" sourceRef="Route" targetRef="Task1_0" name="Flexible GR" />
+    <bpmn:task id="Task1_1" name="Remove block if needed">
+      <bpmn:incoming>Task1_0_Task1_1</bpmn:incoming>
+      <bpmn:outgoing>Task1_1_Task1_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task1_0_Task1_1" sourceRef="Task1_0" targetRef="Task1_1" name="" />
+    <bpmn:task id="Task1_2" name="Review match and reversal links">
+      <bpmn:incoming>Task1_1_Task1_2</bpmn:incoming>
+      <bpmn:outgoing>Task1_2_Task1_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task1_1_Task1_2" sourceRef="Task1_1" targetRef="Task1_2" name="" />
+    <bpmn:task id="Task1_3" name="Check due date">
+      <bpmn:incoming>Task1_2_Task1_3</bpmn:incoming>
+      <bpmn:outgoing>Task1_3_Task1_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task1_2_Task1_3" sourceRef="Task1_2" targetRef="Task1_3" name="" />
+    <bpmn:task id="Task1_4" name="Clear invoice">
+      <bpmn:incoming>Task1_3_Task1_4</bpmn:incoming>
+      <bpmn:outgoing>Task1_4_End1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task1_3_Task1_4" sourceRef="Task1_3" targetRef="Task1_4" name="" />
+    <bpmn:endEvent id="End1" name="">
+      <bpmn:incoming>Task1_4_End1</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Task1_4_End1" sourceRef="Task1_4" targetRef="End1" name="" />
+    <bpmn:task id="Task2_0" name="Record invoice against order">
+      <bpmn:incoming>Route_Task2_0</bpmn:incoming>
+      <bpmn:outgoing>Task2_0_Task2_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Route_Task2_0" sourceRef="Route" targetRef="Task2_0" name="Two way" />
+    <bpmn:task id="Task2_1" name="Review match and reversal links">
+      <bpmn:incoming>Task2_0_Task2_1</bpmn:incoming>
+      <bpmn:outgoing>Task2_1_Task2_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task2_0_Task2_1" sourceRef="Task2_0" targetRef="Task2_1" name="" />
+    <bpmn:task id="Task2_2" name="Check due date">
+      <bpmn:incoming>Task2_1_Task2_2</bpmn:incoming>
+      <bpmn:outgoing>Task2_2_Task2_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task2_1_Task2_2" sourceRef="Task2_1" targetRef="Task2_2" name="" />
+    <bpmn:task id="Task2_3" name="Clear invoice">
+      <bpmn:incoming>Task2_2_Task2_3</bpmn:incoming>
+      <bpmn:outgoing>Task2_3_End2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task2_2_Task2_3" sourceRef="Task2_2" targetRef="Task2_3" name="" />
+    <bpmn:endEvent id="End2" name="">
+      <bpmn:incoming>Task2_3_End2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Task2_3_End2" sourceRef="Task2_3" targetRef="End2" name="" />
+    <bpmn:task id="Task3_0" name="Record goods receipt">
+      <bpmn:incoming>Route_Task3_0</bpmn:incoming>
+      <bpmn:outgoing>Task3_0_Task3_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Route_Task3_0" sourceRef="Route" targetRef="Task3_0" name="Consignment" />
+    <bpmn:task id="Task3_1" name="Settle separately">
+      <bpmn:incoming>Task3_0_Task3_1</bpmn:incoming>
+      <bpmn:outgoing>Task3_1_End3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Task3_0_Task3_1" sourceRef="Task3_0" targetRef="Task3_1" name="" />
+    <bpmn:endEvent id="End3" name="">
+      <bpmn:incoming>Task3_1_End3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Task3_1_End3" sourceRef="Task3_1" targetRef="End3" name="" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="future">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="21" y="306" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Create_di" bpmnElement="Create">
+        <dc:Bounds x="106" y="291" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_di" bpmnElement="Route">
+        <dc:Bounds x="311" y="306" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Start_Create_di" bpmnElement="Start_Create">
+        <di:waypoint x="69" y="330" />
+        <di:waypoint x="106" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Create_Route_di" bpmnElement="Create_Route">
+        <di:waypoint x="254" y="330" />
+        <di:waypoint x="311" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task0_0_di" bpmnElement="Task0_0">
+        <dc:Bounds x="511" y="36" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Route_Task0_0_di" bpmnElement="Route_Task0_0">
+        <di:waypoint x="359" y="330" />
+        <di:waypoint x="394" y="330" />
+        <di:waypoint x="394" y="75" />
+        <di:waypoint x="511" y="75" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task0_1_di" bpmnElement="Task0_1">
+        <dc:Bounds x="701" y="36" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task0_0_Task0_1_di" bpmnElement="Task0_0_Task0_1">
+        <di:waypoint x="659" y="75" />
+        <di:waypoint x="701" y="75" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task0_2_di" bpmnElement="Task0_2">
+        <dc:Bounds x="891" y="36" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task0_1_Task0_2_di" bpmnElement="Task0_1_Task0_2">
+        <di:waypoint x="849" y="75" />
+        <di:waypoint x="891" y="75" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task0_3_di" bpmnElement="Task0_3">
+        <dc:Bounds x="1081" y="36" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task0_2_Task0_3_di" bpmnElement="Task0_2_Task0_3">
+        <di:waypoint x="1039" y="75" />
+        <di:waypoint x="1081" y="75" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task0_4_di" bpmnElement="Task0_4">
+        <dc:Bounds x="1271" y="36" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task0_3_Task0_4_di" bpmnElement="Task0_3_Task0_4">
+        <di:waypoint x="1229" y="75" />
+        <di:waypoint x="1271" y="75" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End0_di" bpmnElement="End0">
+        <dc:Bounds x="1511" y="51" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task0_4_End0_di" bpmnElement="Task0_4_End0">
+        <di:waypoint x="1419" y="75" />
+        <di:waypoint x="1511" y="75" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task1_0_di" bpmnElement="Task1_0">
+        <dc:Bounds x="511" y="206" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Route_Task1_0_di" bpmnElement="Route_Task1_0">
+        <di:waypoint x="359" y="330" />
+        <di:waypoint x="394" y="330" />
+        <di:waypoint x="394" y="245" />
+        <di:waypoint x="511" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task1_1_di" bpmnElement="Task1_1">
+        <dc:Bounds x="701" y="206" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task1_0_Task1_1_di" bpmnElement="Task1_0_Task1_1">
+        <di:waypoint x="659" y="245" />
+        <di:waypoint x="701" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task1_2_di" bpmnElement="Task1_2">
+        <dc:Bounds x="891" y="206" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task1_1_Task1_2_di" bpmnElement="Task1_1_Task1_2">
+        <di:waypoint x="849" y="245" />
+        <di:waypoint x="891" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task1_3_di" bpmnElement="Task1_3">
+        <dc:Bounds x="1081" y="206" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task1_2_Task1_3_di" bpmnElement="Task1_2_Task1_3">
+        <di:waypoint x="1039" y="245" />
+        <di:waypoint x="1081" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task1_4_di" bpmnElement="Task1_4">
+        <dc:Bounds x="1271" y="206" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task1_3_Task1_4_di" bpmnElement="Task1_3_Task1_4">
+        <di:waypoint x="1229" y="245" />
+        <di:waypoint x="1271" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End1_di" bpmnElement="End1">
+        <dc:Bounds x="1511" y="221" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task1_4_End1_di" bpmnElement="Task1_4_End1">
+        <di:waypoint x="1419" y="245" />
+        <di:waypoint x="1511" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task2_0_di" bpmnElement="Task2_0">
+        <dc:Bounds x="511" y="376" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Route_Task2_0_di" bpmnElement="Route_Task2_0">
+        <di:waypoint x="359" y="330" />
+        <di:waypoint x="394" y="330" />
+        <di:waypoint x="394" y="415" />
+        <di:waypoint x="511" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task2_1_di" bpmnElement="Task2_1">
+        <dc:Bounds x="701" y="376" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task2_0_Task2_1_di" bpmnElement="Task2_0_Task2_1">
+        <di:waypoint x="659" y="415" />
+        <di:waypoint x="701" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task2_2_di" bpmnElement="Task2_2">
+        <dc:Bounds x="891" y="376" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task2_1_Task2_2_di" bpmnElement="Task2_1_Task2_2">
+        <di:waypoint x="849" y="415" />
+        <di:waypoint x="891" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task2_3_di" bpmnElement="Task2_3">
+        <dc:Bounds x="1081" y="376" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task2_2_Task2_3_di" bpmnElement="Task2_2_Task2_3">
+        <di:waypoint x="1039" y="415" />
+        <di:waypoint x="1081" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End2_di" bpmnElement="End2">
+        <dc:Bounds x="1321" y="391" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task2_3_End2_di" bpmnElement="Task2_3_End2">
+        <di:waypoint x="1229" y="415" />
+        <di:waypoint x="1321" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task3_0_di" bpmnElement="Task3_0">
+        <dc:Bounds x="511" y="546" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Route_Task3_0_di" bpmnElement="Route_Task3_0">
+        <di:waypoint x="359" y="330" />
+        <di:waypoint x="394" y="330" />
+        <di:waypoint x="394" y="585" />
+        <di:waypoint x="511" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task3_1_di" bpmnElement="Task3_1">
+        <dc:Bounds x="701" y="546" width="148" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task3_0_Task3_1_di" bpmnElement="Task3_0_Task3_1">
+        <di:waypoint x="659" y="585" />
+        <di:waypoint x="701" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End3_di" bpmnElement="End3">
+        <dc:Bounds x="941" y="561" width="48" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Task3_1_End3_di" bpmnElement="Task3_1_End3">
+        <di:waypoint x="849" y="585" />
+        <di:waypoint x="941" y="585" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
