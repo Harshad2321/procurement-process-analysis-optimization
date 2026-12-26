@@ -10,7 +10,8 @@
     <aside>
       <div class="logo"><b>HA</b> Procurement</div>
       <small>OPERATIONS REVIEW</small>
-      <nav></nav>
+      <select id="workspace" aria-label="Workspace"></select>
+      <nav aria-label="Workspaces"></nav>
       <footer>
         Harshad Agrawal<br />Independent case study<br />BPI Challenge 2019
       </footer>
@@ -24,12 +25,12 @@
         <div>
           <button id="reset">Reset</button>
           <button id="print">Print / PDF</button>
-          <button id="export">Export CSV</button>
+          <button id="export" disabled>Export CSV</button>
         </div>
       </header>
       <section id="filters"></section>
       <div id="chips"></div>
-      <div id="result" aria-live="polite"></div>
+      <div id="result" aria-live="polite">Loading filters and assumptions…</div>
       <p class="note">
         Source · B.F. van Dongen,
         <a

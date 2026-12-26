@@ -185,6 +185,12 @@ p,
 .kpis span {
   font-size: 12px;
 }
+.grid > * {
+  min-width: 0;
+}
+.kpis strong {
+  overflow-wrap: anywhere;
+}
 .grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -320,15 +326,25 @@ input:invalid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+#workspace {
+  display: none;
+}
 @media (max-width: 780px) {
+  #workspace {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    color: #11283f;
+  }
   aside {
     position: static;
     width: 100%;
     padding: 12px;
   }
   nav {
-    display: flex;
+    display: none;
     overflow: auto;
+    position: relative;
     margin: 5px 0;
   }
   nav button {
@@ -377,6 +393,54 @@ input:invalid {
   }
   * {
     print-color-adjust: exact;
+  }
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #cb601e;
+  outline-offset: 2px;
+}
+td.rate {
+  background: linear-gradient(
+      to right,
+      #c6ede6 var(--rate),
+      transparent var(--rate)
+    )
+    left bottom/100% 5px no-repeat;
+}
+.steps {
+  display: block;
+  letter-spacing: 0;
+}
+.stress,
+details {
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: #eff5f9;
+  border-left: 3px solid #42748d;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#chips button,
+.note,
+.pager {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@media (max-width: 780px) {
+  nav button {
+    width: auto;
+    flex: none;
+  }
+  .line > * {
+    max-width: 100%;
+  }
+  .inputs label {
+    min-width: 0;
   }
 }
 path[data-edge] {

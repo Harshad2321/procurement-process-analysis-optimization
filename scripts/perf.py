@@ -10,6 +10,7 @@ from app.server import query
 timings = {}
 for ep, p in [
     ("summary", {}),
+    ("workload", {}),
     ("group", {"group": "vendor", "sort": "misses"}),
     ("group", {"group": "variant", "sort": "items"}),
     ("edges", {}),

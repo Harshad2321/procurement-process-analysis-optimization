@@ -142,7 +142,7 @@ for (let [j, row] of input.entries()) {
   a.dataValidations.add({
     range: "C" + r + ":E" + r,
     rule: {
-      type: j >= 13 ? "whole" : "decimal",
+      type: j === 13 || j === 15 ? "whole" : "decimal",
       operator: "between",
       formula1: j === 15 ? 1 : 0,
       formula2: row[4] / scale,
@@ -333,6 +333,64 @@ F(
   'IF(Assumptions!F24="Ready",SUM(G19:G29)-INDEX(Summary!C13:E13,1,Assumptions!D5),"Input needed")',
 );
 R(t, "C31").setNumberFormat("0.00");
+V(h, "B34", "Distinct edit groups");
+V(h, "C34", data.workload[1]);
+R(h, "C34").setNumberFormat(N);
+V(
+  h,
+  "B35",
+  "Group by document, UTC time, user and activity. One action per group is a sensitivity assumption.",
+);
+band(s, 30, [
+  "Workload test",
+  "Volume",
+  "Hours",
+  "Selected NPV",
+  "NPV at 50%",
+  "Break-even",
+]);
+for (const [r, name, ref] of [
+  [31, "Individual edits", "F13"],
+  [32, "One action per group", "C34"],
+]) {
+  V(s, "B" + r, name);
+  F(s, "C" + r, "Evidence!" + ref);
+  const value = "D" + r + "*Assumptions!F8*Forecast!C9";
+  const formulas = [
+    "C" + r + "*Assumptions!F9/60*PRODUCT(Assumptions!F10:F13)",
+    value + "*C19-Forecast!C10",
+    value + "*50%-Forecast!C10",
+    "IF(" + value + '=0,"n.a.",Forecast!C10/(' + value + "))",
+  ];
+  for (const [j, c] of [..."DEFG"].entries())
+    F(
+      s,
+      c + r,
+      'IF(Assumptions!F24="Ready",' + formulas[j] + ',"Input needed")',
+    );
+}
+R(s, "C31:D32").setNumberFormat(N);
+R(s, "E31:F32").setNumberFormat(E);
+R(s, "G31:G32").setNumberFormat(P);
+V(
+  s,
+  "B34",
+  "One action per group assumes simultaneous edits share the same effort. Validate with timed work samples.",
+);
+V(t, "B32", "Payback year (undiscounted)");
+let recovery = '"Beyond term"';
+for (let y = 10; y > 0; y--)
+  recovery =
+    "IF(AND(B" +
+    (19 + y) +
+    "<=C16,F" +
+    (19 + y) +
+    ">=0)," +
+    (y === 1 ? "IF(C11=0,0,1)" : y) +
+    "," +
+    recovery +
+    ")";
+F(t, "C32", 'IF(Assumptions!F24="Ready",' + recovery + ',"Input needed")');
 w.recalculate();
 console.log(
   (
@@ -358,7 +416,7 @@ await (await SpreadsheetFile.exportXlsx(w)).save(file);
 for (let sh of [s, a, b, t, h]) {
   const image = await w.render({
     sheetName: sh.name,
-    range: "A1:H33",
+    range: "A1:H36",
     scale: 0.8,
     format: "png",
   });
@@ -380,6 +438,13 @@ for (let [j, k] of cases.entries()) {
   );
   const actual = R(summary, "E19").values[0][0];
   console.log(k, actual, expected.npv);
+  const grouped = model(
+    data.workload[1],
+    null,
+    input.map((x) => x[j + 1]),
+  );
+  if (!(Math.abs(R(summary, "E32").values[0][0] - grouped.npv) < 0.01))
+    throw Error("Grouped mismatch");
   if (!(Math.abs(actual - expected.npv) < 0.01)) throw Error("Mismatch");
 }
 for (let val of [null, 0, 1.2]) {

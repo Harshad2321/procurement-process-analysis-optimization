@@ -14,7 +14,37 @@ Independent purchase-to-pay consulting study using 1.60 million real, anonymized
 
 **Recommendation.** Check terms, link reversals and pilot nonblocking buyer prompts. Under illustrative expected assumptions, a four-year deployment has negative €18,096 NPV. No change was implemented.
 
+**Commercial challenge.** At 50% cash conversion a narrow positive case disappears if simultaneous line edits are one action. I grouped 32,911 events into 23,383 potential actions, moving four-year modeled NPV from +€826 to −€10,130. That makes observing bulk updates a prerequisite for pricing the pilot.
+
+**Delivery evidence.** The [report](../reports/Final-report.md) links decisions to controls. The [operating guide](Operating-guide.md) maps requirements to acceptance tests. The [deck](../reports/Steering-committee.pptx) and [model](../reports/Business-case.xlsx) let a reviewer challenge the decision. The [test record](../PROGRESS.md) covers a full XES comparison, independent transaction replay, 17 Python tests, financial checks, Edge journeys and Docker. Live performance, buyer adoption and savings remain unmeasured.
+
 ## Résumé options
+
+Choose one or two bullets for an independent projects section.
+
+|Target role|Suggested bullet|
+|---|---|
+|Associate Consultant|Evaluated a procurement automation proposal with a three-scenario cash model and recommended a controlled pilot after finding a projected €18,096 four-year NPV shortfall.|
+|Technology Consultant|Designed a phased ERP warning pilot for 7,633 historical edits by comparing training, native controls and external workflow software against cost, audit and rollback requirements.|
+|Business Analyst|Mapped six procurement objectives to functional requirements and nine proposed acceptance scenarios using current and future BPMN models, control owners and traceable test criteria.|
+|Data Analyst|Identified 34,150 of 84,176 items outside a 90-day clearing window in one subcategory by reconstructing 11,973 paths and comparing mature cohorts in SQL.|
+|Associate Software Engineer|Built a read-only Python and DuckDB application with seven analytical endpoints and tested all 13 workspaces with Playwright on desktop and mobile layouts.|
+|Software Development Engineer|Verified extraction of 1,595,923 events using an independent XML parser and transaction replay, then tested the analytical service in a resource-limited, non-root Docker container.|
+
+## Four-minute demonstration
+
+|Time|Action and talk track|
+|---|---|
+|0:00–0:35|Open Overview and reset. “Should we buy automation? I used a public purchase-to-pay log. Each order can contain several items with different matching rules, so I measured 251,734 lines separately.”|
+|0:35–1:15|Pin the baseline and select Labels. “This one subcategory accounts for 40.6% of the misses. That is a share of volume. The comparison row shows its own clearance rate. I would ask AP for due dates before calling any payment late.”|
+|1:15–1:55|Reset, open Process explorer and select a transition. Open a ledger item. “Source position resolves ties for replay. It cannot tell us which team caused a wait. Receipts and invoice postings can legitimately arrive in either order under the flexible route.”|
+|1:55–2:30|Reset, open Controls and select the GR queue. “585 of these 655 lines also show cancellations. I would start with the 70 others and sample reversal chains before proposing a block.”|
+|2:30–3:30|Reset, open Business case and change cash conversion from 25 to 50. “796 hours is modeled capacity. The expected case loses €18,096. Doubling conversion gets us barely above zero. If one action changes several lines, we are back to a €10,130 shortfall.”|
+|3:30–4:00|Open Roadmap. “I would ask for read-only discovery, timed work samples and a comparison team. Finance must name the expense that falls. I would stop on serious control harm and wait for mature outcomes before scaling.”|
+
+For an offline interview, use slides 7, 12, 16 and 19 and change Summary C5 in Excel.
+
+## Interview preparation
 
 - Reconstructed 11,973 procurement paths across 251,734 order items by building a Python and DuckDB pipeline that reconciled all 1,595,923 BPI Challenge events.
 - Identified a review population of 214 amount discrepancies across 151,621 simple matches by applying route-specific rules and independently replaying item histories.

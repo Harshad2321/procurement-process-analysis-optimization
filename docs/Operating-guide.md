@@ -9,7 +9,7 @@ These requirements, owners, service levels and gates are proposed for an indepen
 |B1 Explain actual flow|F1 Load every trace and retain tied or repeated events. Compare four route models and exact variants.|Source controls, parser, route tests. U1 and U2.|Process owner|
 |B2 Compare elapsed time|F2 Pin a dated selection, compare cohorts and inspect adjacent steps.|Independent replay and browser tests. U3.|Operations lead|
 |B3 Manage exceptions|F3 Classify sequence and amount flags separately, show source events and export the selected rows.|Flags, trace and filter tests. U4 and U5.|Controller|
-|B4 Evaluate investment|F4 Change eligibility, cost, timing and cash rates. Expose capacity separately.|Finance and workbook tests. U6.|CFO|
+|B4 Evaluate investment|F4 Change eligibility, cost, timing and cash rates. Expose capacity separately.|Finance and workbook tests. U6 and U9.|CFO|
 |B5 Protect reporting|F5 Reject invalid requests, keep a read-only local service and verify snapshots before replacement.|Invalid API, empty-result and integration tests. U7.|Technology lead|
 |B6 Establish ownership|F6 Track override reasons and adjudication in a future ERP extension.|U8. Proposed design only, outside the read-only app.|Procurement chief|
 
@@ -68,5 +68,7 @@ Proposed gates are management choices. Do not count the same change under severa
 |U6|Expected, then set conversion to 50%, then negative|NPV moves from about −€18,096 to +€826. Invalid values suppress export.|
 |U7|Choose 2025, reverse date order, reset|Empty selection, validation message, then full population.|
 |U8|Pilot tenant only. Enter an outdated pack size and override with a reason.|Buyer retains decision, event recorded, controller can inspect reason. Pending implementation.|
+
+**U9 · Workload sensitivity.** Reset the financial view. Verify 32,911 edits, 23,383 groups and grouped NPV of −€23,575. Change conversion to 50%. Expect +€826 for edits and −€10,130 for groups. Check the export and Summary row 32 in Excel. Filter Trading products (old structure) and expect 4,434 groups. Restore the baseline before reconciling to the full-population workbook.
 
 These are proposed business acceptance tests. Engineering results are in [the ledger](../PROGRESS.md). Resolved during development were a reserved SQL alias, a null aggregate on groups with no eligible rows, an empty first window in multi-invoice segmentation and an unformatted embedded chart workbook. Regression coverage includes fixed counts, episode boundaries, Office structure and native rendering. No business acceptance is implied.

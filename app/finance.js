@@ -9,7 +9,7 @@ function model(volume, median, x) {
     tco = start + run * y;
   let npv = -start,
     net = -start,
-    pay = start ? null : 0,
+    pay = null,
     factor = 0,
     pvc = start,
     flows = [];
@@ -21,7 +21,7 @@ function model(volume, median, x) {
     pvc += run * disc;
     net += flow;
     npv += flow * disc;
-    if (pay === null && net >= 0) pay = year;
+    if (pay === null && net >= 0) pay = !start && year === 1 ? 0 : year;
     flows.push({ year, live, flow, net, pv: flow * disc });
   }
   return {

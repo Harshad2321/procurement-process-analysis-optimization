@@ -15,6 +15,7 @@ def get(sql):
 
 
 e = {}
+e["workload"] = get(Path("scripts/workload.sql").read_text())[0]
 multi = Path("scripts/multiple.sql").read_text()
 e["episodes"] = get(
     "select count(distinct id),count(*),median(ir_clear_days),median(signed_gr_ir_days) from ("
@@ -40,7 +41,7 @@ e["base"] = get(
     "select count(*),sum(n),count(distinct doc),sum(touches),median(days),count(hit),sum(hit),countif(delta>1),countif(comparable) from cases"
 )[0]
 e["edges"] = get(
-    """select prev,activity,count(*),median(gap),sum(gap) from events where prior_ts>='2017-01-01' and not suspect group by all order by 5 desc limit 20"""
+    """select prev,activity,count(*),median(gap),round(sum(gap),5) from events where prior_ts>='2017-01-01' and not suspect group by all order by 5 desc limit 20"""
 )
 e["paths"] = get(
     """select route,variant,path,count(*) n from cases group by route,variant,path qualify row_number() over(partition by route order by count(*) desc,variant)=1 order by route"""

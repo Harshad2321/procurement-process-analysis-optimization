@@ -204,7 +204,7 @@ points([
   ],
   [
     "Procurement",
-    "Test price and pack-size prompts on trading products. Buyers recorded 7,633 qualifying changes in this group.",
+    "Test price and pack-size prompts on trading products. This group had 7,633 qualifying user edits.",
   ],
   [
     "Investment decision",
@@ -281,18 +281,8 @@ page(
 table(
   [
     ["After item creation", "All items", "Eligible items", "Within 90 days"],
-    [
-      "Supplier creates invoice before goods arrive",
-      "50,286",
-      "48,792",
-      "74.7%",
-    ],
-    [
-      "Goods arrive before supplier creates invoice",
-      "30,798",
-      "29,139",
-      "52.3%",
-    ],
+    ["Supplier creates invoice before GR posting", "50,286", "48,792", "74.7%"],
+    ["GR posting precedes invoice creation", "30,798", "29,139", "52.3%"],
   ],
   [580, 162, 195, 215],
   [1, 2, 3],
@@ -530,7 +520,7 @@ page(
   "Break-even requires 48.9% cash conversion",
   "Expected assumptions held constant over four years, with a 10% discount rate",
   "Ask for an overtime line, external contract or funded vacancy that could actually be reduced.",
-  "Business-case.xlsx, Summary B18:E24.",
+  "Business-case.xlsx, Summary B18:G32. Grouping 32,911 edits by purchase document, timestamp, user and activity yields 23,383 groups. One action per group is an assumption.",
   fin,
 );
 table(
@@ -551,7 +541,7 @@ table(
   [1, 2],
 );
 takeaway(
-  "At 50% conversion the margin is only €826 in present value. Reprice the pilot if Finance cannot verify a cash reduction.",
+  "At 50% conversion, NPV falls from +€826 to −€10,130 if simultaneous line edits take one action. Time the work before investing.",
 );
 const proposal =
   "Harshad Agrawal, proposed operating model for the independent BPI Challenge 2019 case study";
@@ -577,7 +567,7 @@ points([
   ],
 ]);
 page(
-  "An eight-week pilot can test the investment case",
+  "Eight weeks can test effort and adoption",
   "Proposed sequence for procurement, accounts payable and technology teams",
   "Read the 90-day outcome only after the last enrolled order has enough follow-up.",
   "Final report, Implementation and benefits.",
@@ -673,6 +663,6 @@ await finalizePresentation({
   maxTotalSlideCount: 25,
   fontPolicy,
   verifyArtifactToolImport: true,
-  receiptPath: path.resolve("data/deck-validation.json"),
+  receiptPath: path.resolve("data/deck-validation-" + Date.now() + ".json"),
 });
 await fs.copyFile(finalPath, "reports/Steering-committee.pptx");

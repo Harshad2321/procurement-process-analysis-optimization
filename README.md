@@ -2,9 +2,9 @@
 
 **Harshad Agrawal · Independent consulting case study · Python, SQL, DuckDB, Excel and PowerPoint**
 
-Should a procurement team automate amendments or investigate long invoice clearing intervals first? I reconstructed **1,595,923 events across 251,734 items** and found different concentrations of delay and commercial changes. The proposed decision is to verify terms and run a narrow pilot. The illustrative expected case loses €18,096 in present value over four years.
+Should a procurement team automate amendments or investigate long invoice clearing intervals first? I reconstructed **1,595,923 events across 251,734 items** and found different concentrations of long clearing intervals and commercial changes. The proposed decision is to verify terms and run a narrow pilot. The illustrative expected case loses €18,096 in present value over four years.
 
-[Steering committee deck](reports/Steering-committee.pptx) · [Financial model](reports/Business-case.xlsx) · [Final report](reports/Final-report.md) · [Portfolio and interview guide](docs/Portfolio.md) · [Progress and tests](PROGRESS.md)
+[Steering committee deck](reports/Steering-committee.pptx) · [Financial model](reports/Business-case.xlsx) · [Final report](reports/Final-report.md) · [Portfolio and interview guide](docs/Portfolio.md) · [Progress and tests](PROGRESS.md) · [Reviewer runbook](docs/Reviewer-runbook.md)
 
 ![Executive overview showing clearance, amendment and control measures](docs/view0.png)
 
@@ -17,6 +17,8 @@ Should a procurement team automate amendments or investigate long invoice cleari
 |585 of 655 GR sequence alerts also involve cancellation events.|Reconstruct reversals before proposing a hard stop.|
 |214 of 151,621 simple matches show a difference above one transformed unit.|Inspect original documents. There is no basis to infer financial loss.|
 |At 25% cash conversion, modeled capacity of 796 hours yields €6,969 gross cash a year. Break-even requires 48.9%.|Require a removable expense and a positive business case before rollout.|
+
+**The decision changes with the unit of work.** At 50% cash conversion, the four-year NPV is +€826 if each edit takes separate effort. Grouping simultaneous edits by document, user and activity gives 23,383 potential actions and −€10,130 NPV. Time a sample of bulk changes before committing funds. [See the workload test](reports/Final-report.md#how-many-actions-do-the-edits-represent).
 
 The observation threshold is analytical. The historical extract cannot prove late payment, employee effort or supplier fault. No company commissioned this work. All interventions and monetary projections are hypothetical.
 
@@ -31,11 +33,8 @@ python -m venv .venv
 # macOS or Linux instead
 # source .venv/bin/activate
 python -m pip install -r requirements.txt
-python scripts/fetch.py
-python scripts/ingest.py
-python scripts/build.py
-python scripts/evidence.py
-python app/server.py
+python scripts/review.py prepare
+python scripts/review.py serve
 ~~~
 
 Open [the local application](http://127.0.0.1:8079). Stop with Ctrl+C before rebuilding. The dashboard works without a cloud account. To run without activating a Windows environment, replace python with .venv/Scripts/python.exe after creating it.
@@ -81,16 +80,13 @@ The event fact uses item plus source sequence. The line fact aggregates before c
 ### Verification
 
 ~~~sh
-python -m unittest discover -s tests
-python tests/reconcile.py
-node tests/finance.js
+python -m pip install playwright==1.66.1
+python scripts/review.py verify --replay --browser
 python -m scripts.perf
 python scripts/process.py
-python -m pip install playwright==1.66.1
-python tests/browser.py
 ~~~
 
-The last test uses installed Microsoft Edge. On Linux install Chromium with python -m playwright install --with-deps chromium and run CHANNEL='' python tests/browser.py. Tests start their own loopback server. Node 22+ is only needed for the standalone financial test. See [execution record](PROGRESS.md), [performance](reports/benchmark.json), [query timings](reports/latency.json) and [independent replay](reports/replay.json).
+The browser test uses installed Microsoft Edge. Omit `--browser` to skip it. On Linux install Chromium with python -m playwright install --with-deps chromium and run `CHANNEL='' python scripts/review.py verify --replay --browser`. Tests start their own loopback server. Node 22+ is only needed for the standalone financial test. See [execution record](PROGRESS.md), [performance](reports/benchmark.json), [query timings](reports/latency.json) and [independent replay](reports/replay.json).
 
 ### Deployment
 
@@ -98,10 +94,10 @@ Build after creating the mart. No source log or credentials are needed inside th
 
 ~~~sh
 docker build -t procurement-review:local .
-docker run --rm -p 127.0.0.1:8079:8079 procurement-review:local
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --memory 2g --cpus 2 -p 127.0.0.1:8079:8079 procurement-review:local
 ~~~
 
-Use local hosting and the static exhibits for interviews to avoid cloud spend. A small internal pilot could use a single existing private VM with a read-only volume and an authenticated reverse proxy. Rebuild offline and switch snapshots between restarts. Do not expose the development HTTP server directly to the internet. See [deployment limitations](PROGRESS.md). Future extensions need a governed invoice bridge, due dates, current labor measurements and auditable reviewer feedback. No paid hosting is configured.
+GET /healthz exposes liveness. GET /readyz checks the expected item and event counts and is used by the Docker health check. See the [reviewer runbook](docs/Reviewer-runbook.md) for the demo and operational checks. Use local hosting and the static exhibits for interviews to avoid cloud spend. A small internal pilot could use a single existing private VM with a read-only volume and an authenticated reverse proxy. Rebuild offline and switch snapshots between restarts. Do not expose the development HTTP server directly to the internet. See [deployment limitations](PROGRESS.md). Future extensions need a governed invoice bridge, due dates, current labor measurements and auditable reviewer feedback. No paid hosting is configured.
 
 ### Attribution
 

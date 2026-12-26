@@ -8,7 +8,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from app.server import Handler, ThreadingHTTPServer, db, query
+from app.server import Handler, ReviewServer, db, query
 from scripts.ingest import extract
 
 
@@ -114,7 +114,7 @@ class Pipeline(unittest.TestCase):
 class API(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        cls.srv = ReviewServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
 
     @classmethod
@@ -137,12 +137,87 @@ class API(unittest.TestCase):
         self.assertIsNone(self.get("summary?route=Consignment")["rate"])
         self.assertEqual(self.get("cases?sort=delta")[0]["id"], "4508056684_00001")
 
+    def test_service_health(self):
+        base = f"http://127.0.0.1:{self.srv.server_port}"
+        with urllib.request.urlopen(base + "/healthz") as r:
+            self.assertEqual(json.load(r), {"status": "alive"})
+            self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
+            self.assertEqual(r.headers["Cache-Control"], "no-store")
+        with urllib.request.urlopen(base + "/readyz") as r:
+            self.assertEqual(
+                json.load(r), {"status": "ready", "items": 251734, "events": 1595923}
+            )
+
+    def test_ambiguous_requests(self):
+        for q in (
+            "summary?route=Consignment&route=Two+way",
+            "summary?sort=days",
+            "cases?offset=-1",
+            "cases?offset=251735",
+            "cases?dir=up",
+            "trace",
+            "trace?case=unknown&flag=Miss",
+            "options?unknown=1",
+            "summary?q=" + "x" * 201,
+        ):
+            with self.subTest(query=q), self.assertRaises(urllib.error.HTTPError) as e:
+                self.get(q)
+            self.assertEqual(e.exception.code, 400)
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            self.get("missing")
+        self.assertEqual(e.exception.code, 404)
+
+    def test_degraded(self):
+        from unittest.mock import patch
+
+        with (
+            patch("app.server.EXPECTED_COUNTS", (0, 0)),
+            self.assertRaises(urllib.error.HTTPError) as error,
+        ):
+            urllib.request.urlopen(f"http://127.0.0.1:{self.srv.server_port}/readyz")
+        self.assertEqual(error.exception.code, 503)
+
+    def test_workload(self):
+        self.assertEqual(self.get("workload"), {"signatures": 23383, "shared": 12434})
+        self.assertEqual(
+            self.get("workload?start=2025-01-01"), {"signatures": 0, "shared": 0}
+        )
+        self.assertLessEqual(
+            self.get("workload?category=Labels")["signatures"],
+            self.get("summary?category=Labels")["touches"],
+        )
+
+    def test_navigation(self):
+        self.assertIn("Labels", self.get("options")["category"])
+        self.assertEqual(self.get("summary?category=Unspecified")["items"], 3289)
+        self.assertEqual(self.get("trace?case=unknown"), [])
+        self.assertTrue(self.get("trace?case=4508056684_00001")[0]["ts"].endswith("Z"))
+        self.assertEqual(
+            self.get("group?group=category&term=LABELS")[0]["label"], "Labels"
+        )
+        edge = self.get("edges")[0]
+        from urllib.parse import urlencode
+
+        params = urlencode({"edge": edge["prev"] + "|" + edge["activity"]})
+        self.assertEqual(self.get("summary?" + params)["items"], edge["items"])
+        self.assertEqual(self.get("cases?offset=50")[0], self.get("cases")[50])
+        self.assertIsNone(self.get("summary?start=2025-01-01")["rate"])
+
     def test_invalid(self):
         for q in [
             "group?group=unsupported",
             "summary?start=bad",
             "summary?start=2018-02-01&end=2018-01-01",
             "cases?sort=wrong",
+            "cases?sort=items",
+            "group?group=doc&sort=id",
+            "summary?flag=",
+            "options?unused=",
+            "cases?offset=1.5",
+            "summary?start=20180101",
+            "summary?edge=%7C",
+            "summary?start=2018-02-29",
+            "summary?flag=bogus",
         ]:
             with self.assertRaises(urllib.error.HTTPError) as e:
                 self.get(q)

@@ -81,6 +81,7 @@ let page = 0,
   inputs,
   drivers,
   scenario = 2,
+  current = null,
   prior = null;
 const options = (a, v) =>
   a
@@ -102,8 +103,18 @@ const cards = (a) =>
   "</div>";
 const call = (s) => '<div class="call">' + s + "</div>";
 const api = async (e, p = {}) => {
-  const r = await fetch("/api/" + e + "?" + new URLSearchParams(p));
-  if (!r.ok) throw Error("Check the selected dates and filters.");
+  const r = await fetch(
+    "/api/" +
+      e +
+      "?" +
+      new URLSearchParams(Object.entries(p).filter(([, v]) => v !== "")),
+  );
+  if (!r.ok)
+    throw Error(
+      r.status === 400
+        ? "Check dates and filters."
+        : "Service unavailable. Retry or check readiness.",
+    );
   return r.json();
 };
 function bars(data, key, dim) {
@@ -162,9 +173,20 @@ function table(a, cols, click = "", sortable = []) {
           cols
             .map(
               (k, j) =>
-                "<td>" +
+                (k === "rate" && r[k] != null
+                  ? '<td class="rate" style="--rate:' + r[k] + '%">'
+                  : "<td>") +
                 (!j && click
-                  ? "<button>" + fmt(r[k]) + "</button>"
+                  ? '<button title="' +
+                    esc(r.path || r[k]) +
+                    '">' +
+                    fmt(r[k]) +
+                    "</button>" +
+                    (r.path
+                      ? '<small class="steps">' +
+                        r.path.split(" → ").length +
+                        " steps</small>"
+                      : "")
                   : fmt(r[k], 2)) +
                 "</td>",
             )
@@ -223,6 +245,8 @@ async function render() {
         "</button>",
     )
     .join("");
+  $("nav .active").setAttribute("aria-current", "page");
+  $("#workspace").innerHTML = options(names, names[page]);
   $("h1").textContent = names[page];
   $("#crumb").textContent =
     "PURCHASE TO PAY   /   " + (page === 10 ? "SCENARIO LAB" : "BPI 2019");
@@ -261,6 +285,7 @@ async function render() {
     (prior ? '<button data-prior="clear">Remove comparison ×</button>' : "");
   $("#export").disabled = true;
   download = [];
+  current = null;
   out.innerHTML = "<p>Reading items…</p>";
   try {
     const dim = page === 1 ? dimension : groups[page],
@@ -295,7 +320,11 @@ async function render() {
                 term,
               })
             : [],
-      page === 0 ? group("route", "items") : [],
+      page === 0
+        ? group("route", "items")
+        : page === 10
+          ? api("workload", f)
+          : [],
     ]);
     if (ticket !== stamp) return;
     if (!s.items) {
@@ -304,11 +333,12 @@ async function render() {
       );
       return;
     }
+    current = s;
     download = [s];
     let html = cards([
       ["Order items", fmt(s.items), fmt(s.docs) + " documents"],
       [
-        "First clear",
+        "Median to clear",
         fmt(s.p50, 1) + (s.p50 == null ? "" : " d"),
         fmt(s.cleared) + " observed",
       ],
@@ -354,9 +384,11 @@ async function render() {
       html +=
         '<div class="grid">' +
         box(
-          "Where does clearance take longer?",
+          "Which groups have the most misses?",
           "Items outside 90 days by subcategory · select a bar to filter",
-          bars(a.slice(0, 7), "misses", "category"),
+          s.misses
+            ? bars(a.slice(0, 7), "misses", "category")
+            : "<p>No misses in this selection. Check the eligible count.</p>",
         ) +
         box(
           "Which routes carry the volume?",
@@ -466,7 +498,9 @@ async function render() {
         '"> <button>Search</button></form><div class="pager">' +
         fmt(a[0]?.records || 0) +
         " rows · " +
-        (offset + 1) +
+        (rows.length
+          ? fmt(offset + 1) + "–" + fmt(offset + rows.length)
+          : "0") +
         ' <button data-move="-50" ' +
         (!offset ? "disabled" : "") +
         '>Previous</button> <button data-move="50" ' +
@@ -474,7 +508,11 @@ async function render() {
         ">Next</button></div></div>";
       html += box(
         dim ? "Compare by " + dim : "Order items",
-        info[page],
+        info[page] +
+          (cols.includes("touches")
+            ? " ¹ User edits in 2018, excluding exact repeats."
+            : "") +
+          (dim ? " Search narrows table rows only." : ""),
         controls +
           (rows.length
             ? table(
@@ -548,7 +586,7 @@ async function render() {
           [
             "Months 3–6 · Technology and finance",
             "Conditional rollout",
-            "Require positive measured cash NPV and no serious control incidents. Retrain users and review each month.",
+            "Wait for 90-day follow-up. Require positive measured cash NPV and no serious control incidents. Retrain users and review each month.",
           ],
         ]
           .map(
@@ -605,13 +643,25 @@ async function render() {
         );
     }
     out.innerHTML = html;
-    if (page === 10) finance(s);
+    if (page !== 10)
+      out.innerHTML +=
+        "<details><summary>How to read these measures</summary><p>" +
+        explain +
+        " Median and P90 use elapsed days. A dash indicates no observation or denominator. Sequence flags screen first postings. Value flags require a simple match and a gap above one anonymized unit. Neither flag establishes a loss. CSV includes the displayed page or underlying chart rows and selection.</p></details>";
+    if (page === 10) finance(s, b);
     $("#export").disabled = !download.length;
   } catch (err) {
-    if (stamp === ticket) out.textContent = "Unable to load. " + err.message;
+    if (stamp === ticket) {
+      out.innerHTML = call(
+        "Unable to load. " +
+          esc(err.message) +
+          ' <button id="retry">Retry</button>',
+      );
+      $("#retry").onclick = render;
+    }
   }
 }
-function finance(s) {
+function finance(s, b) {
   $("#presets").innerHTML = ["Conservative", "Expected", "Optimistic"]
     .map(
       (n, i) =>
@@ -634,7 +684,7 @@ function finance(s) {
         '" max="' +
         max +
         '" step="' +
-        (i >= 13 ? 1 : "any") +
+        (i === 13 || i === 15 ? 1 : "any") +
         '" value="' +
         drivers[i] +
         '"></label>',
@@ -653,6 +703,7 @@ function finance(s) {
     );
     const run = (x) => model(s.touches, s.p50, x),
       m = run(drivers),
+      grouped = model(b.signatures, s.p50, drivers),
       e = (x) => "€" + fmt(x);
     const sensitivity = [0, 25, 50, 75, 100].map((p) => {
       let x = [...drivers];
@@ -662,20 +713,25 @@ function finance(s) {
         "Conversion %": p,
         "Annual cash €": r.cash,
         "NPV €": r.npv,
-        "ROI %": r.roi,
+        "Grouped NPV €": model(b.signatures, s.p50, x).npv,
       };
     });
     download = m.flows.map((r) => ({
       ...r,
       ...Object.fromEntries(inputs.map(([k], i) => [k, drivers[i]])),
       volume: s.touches,
+      groups: b.signatures,
+      grouped_hours: grouped.hours,
+      grouped_npv: grouped.npv,
+      payback_year: m.pay,
+      break_even_pct: m.breakEven,
       npv: m.npv,
       roi: m.roi,
     }));
     $("#export").disabled = false;
     $("#cash").innerHTML =
       cards([
-        ["Hours released", fmt(m.hours), "Annual capacity"],
+        ["Modeled hours", fmt(m.hours), "Annual capacity"],
         ["Gross cash", e(m.cash), "Per full year"],
         ["Cash NPV", e(m.npv), "Discounted"],
         ["Cash ROI", m.roi == null ? "—" : fmt(m.roi, 1) + "%", "Full horizon"],
@@ -694,6 +750,15 @@ function finance(s) {
           (m.breakEven == null ? "undefined" : fmt(m.breakEven, 1) + "%") +
           ".",
       ) +
+      '<div class="stress"><strong>What if a single action updates several lines?</strong> ' +
+      fmt(b.shared) +
+      " edits share a document, timestamp, user and activity across lines. Counting one action per group gives " +
+      fmt(b.signatures) +
+      " actions, " +
+      fmt(grouped.hours) +
+      " hours and <b>" +
+      e(grouped.npv) +
+      " NPV</b>. Validate effort by observation.</div>" +
       "<p>Median cycle assumption · " +
       fmt(s.p50, 1) +
       " → " +
@@ -715,6 +780,7 @@ function finance(s) {
 }
 document.onchange = (e) => {
   let t = e.target;
+  if (t.id === "workspace") go(t.selectedIndex);
   if (t.dataset.f) apply(t.dataset.f, t.value);
   if (t.id === "dimension") {
     dimension = t.value;
@@ -735,7 +801,7 @@ document.onclick = async (e) => {
   let el = e.target.closest(
     "button[data-nav],button[data-key],button[data-preset],button[data-move],button[data-sort],button[data-remove],button[data-prior],tr[data-i],button[id]",
   );
-  if (!el) return;
+  if (!el || !inputs) return;
   let d = el.dataset;
   if (d.nav) go(+d.nav);
   if (d.remove) apply(d.remove, "");
@@ -755,9 +821,15 @@ document.onclick = async (e) => {
     drivers = inputs.map((x) => x[scenario]);
     render();
   }
-  if (d.prior) {
+  if (d.prior && current) {
     let t = ticket;
-    let snapshot = { name: JSON.stringify(f), s: await api("summary", f) };
+    let snapshot = {
+      name:
+        Object.entries(f)
+          .map(([k, v]) => (fields[k] || k) + " · " + v)
+          .join(" / ") || "All items",
+      s: current,
+    };
     if (t === ticket) {
       prior = d.prior === "clear" ? null : snapshot;
       render();
@@ -809,13 +881,18 @@ document.onclick = async (e) => {
   }
   if (el.id === "print") window.print();
   if (el.id === "export" && download.length) {
-    let keys = [...new Set(download.flatMap(Object.keys))];
+    const exported = download.map((row) => ({
+      ...row,
+      selection: JSON.stringify(f),
+      table_search: term,
+    }));
+    let keys = [...new Set(exported.flatMap(Object.keys))];
     const quote = (v) =>
       '"' +
       (typeof v === "string" && /^[=+@-]/.test(v) ? "'" : "") +
       String(v ?? "").replaceAll('"', '""') +
       '"';
-    let csv = [keys, ...download.map((r) => keys.map((k) => r[k]))]
+    let csv = [keys, ...exported.map((r) => keys.map((k) => r[k]))]
       .map((x) => x.map(quote).join(","))
       .join("\r\n");
     let a = document.createElement("a");

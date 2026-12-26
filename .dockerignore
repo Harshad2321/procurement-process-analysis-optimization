@@ -1,10 +1,12 @@
 **
 !requirements.txt
 !app/
+app/**
 !app/*.py
 !app/*.js
 !app/*.css
 !app/*.html
 !app/*.json
 !data/
+data/**
 !data/mart.db

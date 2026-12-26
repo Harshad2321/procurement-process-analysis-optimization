@@ -1,10 +1,11 @@
+import csv
 import sys
 import threading
 
 sys.path.insert(0, ".")
-from app.server import Handler, ThreadingHTTPServer
+from app.server import Handler, ReviewServer
 
-srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+srv = ReviewServer(("127.0.0.1", 0), Handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 Handler.log_message = lambda *args: None
 import os
@@ -27,7 +28,10 @@ with sync_playwright() as pw:
         assert "Unable" not in p.inner_text("#result")
 
     def visit(i):
-        p.click(f'[data-nav="{i}"]')
+        if p.is_visible("#workspace"):
+            p.select_option("#workspace", index=i)
+        else:
+            p.click(f'[data-nav="{i}"]')
         ready()
 
     def click(selector):
@@ -37,11 +41,18 @@ with sync_playwright() as pw:
     ready()
     for i in range(13):
         visit(i)
+        p.screenshot(path=f"data/desktop{i}.png", full_page=True)
         if i in [0, 2, 10]:
             p.screenshot(path="docs/view" + str(i) + ".png")
         with p.expect_download() as dl:
             p.click("#export")
-        assert dl.value.path().stat().st_size > 20
+        with dl.value.path().open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+            assert rows and rows[0]["selection"] == "{}"
+            if i == 10:
+                assert len(rows) == 4 and round(float(rows[0]["grouped_npv"])) == -23575
+            if i == 9:
+                assert len(rows) == 50 and len({r["id"] for r in rows}) == 50
         print(i, flush=True)
     visit(0)
     click("[data-prior=pin]")
@@ -75,7 +86,13 @@ with sync_playwright() as pw:
     visit(10)
     assert "18,096" in p.inner_text("#cash")
     p.locator(".inputs input").nth(6).fill("50")
-    assert "826" in p.inner_text("#cash")
+    assert "826" in p.inner_text("#cash") and "10,130" in p.inner_text("#cash")
+    p.locator(".inputs input").nth(14).fill("8.5")
+    assert p.is_enabled("#export")
+    p.select_option("[data-f=category]", "Trading products (old structure)")
+    ready()
+    assert "4,434" in p.inner_text("#cash")
+    click("#reset")
     click('[data-preset="3"]')
     p.locator(".inputs input").first.fill("-1")
     assert p.is_disabled("#export")
@@ -115,7 +132,13 @@ with sync_playwright() as pw:
     click("#reset")
     p.set_viewport_size({"width": 390, "height": 850})
     visit(0)
-    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    for i in range(13):
+        visit(i)
+        p.screenshot(path=f"data/mobile{i}.png", full_page=True)
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), i
+    p.route("**/api/summary*", lambda route: route.abort(), times=1)
+    p.select_option("#workspace", index=0)
+    click("#retry")
     assert not errors, errors
     browser.close()
     print("Browser smoke passed")

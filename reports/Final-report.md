@@ -5,7 +5,7 @@
 
 ### Decision requested
 
-Authorize a limited investigation and design an amendment prevention pilot. Defer the software purchase. The middle scenario releases about 796 hours a year at full adoption of the modeled intervention, yet loses €18,096 in present value over four years. Start with two different operational questions.
+Authorize a limited investigation and design an amendment prevention pilot. Defer the software purchase. The middle scenario releases about 796 hours a year at the assumed 75% adoption, yet loses €18,096 in present value over four years. Start with two different operational questions.
 
 1. **Are long clearing intervals intentional?** Labels account for 34,150 of 84,176 items outside a 90-day observation window. Accounts payable (AP) needs due dates and payment terms to distinguish scheduling from delay.
 2. **Which changes could a buyer prevent?** Trading products account for 7,633 of 32,911 user price or quantity changes in 2018. Validate changes against catalog and pack definitions before adding prompts.
@@ -119,6 +119,16 @@ Use an ordered decision rule. Resolve high-consequence control uncertainty befor
 
 The [future process](../docs/future.bpmn) routes a validated order to the right matching rule. Receiving supplies the evidence, AP reviews incomplete matches and Treasury retains control of settlement timing. The [current process](../docs/current.bpmn) is a simplified route model. See the [operating guide](../docs/Operating-guide.md) for handoffs, testing and responsibilities.
 
+### Which solution should enter the pilot?
+
+|Option|What to test|Decision rule|
+|---|---|---|
+|Training and catalog correction|Category lead reviews outdated prices, pack sizes and effective dates. Log valid demand changes separately.|Use as the comparison arm. Stop here if prompts add too little incremental benefit to cover their cost.|
+|Native ERP warning|ERP owner replays the order against effective master data. Allow a reasoned override, log rule version and measure response time.|Preferred experiment if existing permissions, audit logging and a tested disable switch are available. Keep approvals intact.|
+|External workflow product|Obtain a bounded quote including integration, identity, support and exit. Demonstrate handling of partial receipts and reversals with test data.|Defer procurement unless a documented ERP gap remains and incremental cash benefits exceed incremental costs on the same horizon.|
+
+Start the receipt review with the **70 of 655** flagged items without cancellation events. Separately sample the 585 with cancellations to check whether reversals explain the sequence. An absent cancellation does not confirm a breach. Record source reference, valid exception, unresolved evidence or confirmed issue, reviewer and closure date. Keep the 24 IR alerts in a separate queue.
+
 ### Investment appraisal
 
 [Editable model](Business-case.xlsx) · [Driver register](../app/inputs.json) · [Calculation code](../app/finance.js)
@@ -143,6 +153,19 @@ These deliberately broad stress cases assume the 2018 volume repeats. They are n
 **Cash schedule.** Pay implementation and training at inception. Year-one benefit share is (12 − launch delay) / 12. Later years use full gross cash. Deduct full recurring costs every year. Ownership cost is initial plus recurring costs over the horizon. ROI divides cumulative net cash by ownership cost. NPV discounts each net year-end flow at the selected rate and deducts inception cost. Payback is the first year end with nonnegative cumulative cash. No residual value, tax, inflation, growth or capital release. Cash break-even divides discounted costs by discounted gross capacity at 100% conversion. At 48.9% the expected case breaks even. At 50% NPV is just €826. With no conversion, NPV is −€37,019.
 
 **Pilot scale matters.** The full scenario uses all 32,911 changes. At 7,633 trading changes and identical expected rates the opportunity is about 185 hours and €1,616 gross annual cash, below annual running costs alone. Use existing tools for discovery. Obtain current volume, measured touch time, actual staffing commitments and quotes before repricing any implementation.
+
+### How many actions do the edits represent?
+
+The [workload query](../scripts/workload.sql) finds **12,434 of 32,911 edits** sharing a document, UTC timestamp, user and activity across multiple lines. One group spans 159 lines. A single update could generate many events. Timestamp precision can also collapse separate actions. The log cannot distinguish these explanations.
+
+|Assumed effort unit|Annual units|Modeled hours|NPV at 25% conversion|NPV at 50%|Break-even conversion|
+|---|---:|---:|---:|---:|---:|
+|One effort per edit|32,911|796|−€18,096|+€826|48.9%|
+|One effort per group|23,383|566|−€23,575|−€10,130|68.8%|
+
+All other expected assumptions stay fixed. The second row tests sensitivity and is neither an observed labor count nor a lower bound. In the proposed trading-products pilot alone, 7,633 edits form 4,434 groups. At the same rates this reduces modeled gross cash from €1,616 to €939 a year. Even before upfront cost, that falls short of €6,000 annual running cost.
+
+Ask buyers to time both single-line and bulk changes, capturing action ID, active minutes, lines affected and preventability. Estimate the fixed time per action plus incremental time per line. Reconcile action counts to the ERP audit trail. Finance should replace the volume and time assumptions together and test the result against a named, removable expense. Use [Summary rows 30–32](Business-case.xlsx) to reproduce the sensitivity.
 
 ### Implementation and benefits
 

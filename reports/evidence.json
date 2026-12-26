@@ -1,4 +1,10 @@
 {
+  "workload": [
+    32911,
+    23383,
+    12434,
+    159
+  ],
   "episodes": [
     44,
     122,
@@ -1489,140 +1495,140 @@
       "Clear Invoice",
       134955,
       36.06041666666667,
-      5900501.702083333
+      5900501.70208
     ],
     [
       "Record Goods Receipt",
       "Record Invoice Receipt",
       112182,
       12.797222222222222,
-      2427208.3104166626
+      2427208.31042
     ],
     [
       "Remove Payment Block",
       "Clear Invoice",
       49424,
       25.077430555555555,
-      1795627.0270833354
+      1795627.02708
     ],
     [
       "Create Purchase Order Item",
       "Vendor creates invoice",
       103150,
       6.492013888888889,
-      1232291.5972222222
+      1232291.59722
     ],
     [
       "Vendor creates invoice",
       "Record Invoice Receipt",
       95218,
       4.668055555555555,
-      1196051.9222222206
+      1196051.92222
     ],
     [
       "Create Purchase Order Item",
       "Record Goods Receipt",
       77206,
       12.763541666666667,
-      1187783.9340277785
+      1187783.93403
     ],
     [
       "Record Invoice Receipt",
       "Remove Payment Block",
       37621,
       8.040972222222223,
-      803112.0951388874
+      803112.09514
     ],
     [
       "Vendor creates invoice",
       "Record Goods Receipt",
       110215,
       1.4305555555555556,
-      270881.23541666556
+      270881.23542
     ],
     [
       "Record Goods Receipt",
       "Vendor creates invoice",
       80616,
       0.6177083333333333,
-      265829.5138888891
+      265829.51389
     ],
     [
       "Create Purchase Order Item",
       "Change Quantity",
       11760,
       6.350694444444445,
-      188875.02777777793
+      188875.02778
     ],
     [
       "Clear Invoice",
       "Cancel Invoice Receipt",
       2111,
       85.13958333333333,
-      178271.11875000005
+      178271.11875
     ],
     [
       "Receive Order Confirmation",
       "Record Goods Receipt",
       20398,
       5.071527777777778,
-      162372.03263888892
+      162372.03264
     ],
     [
       "Clear Invoice",
       "Record Invoice Receipt",
       3958,
       3.7510416666666666,
-      124165.40902777793
+      124165.40903
     ],
     [
       "Receive Order Confirmation",
       "Vendor creates invoice",
       9190,
       6.488194444444445,
-      81358.91875000014
+      81358.91875
     ],
     [
       "Record Invoice Receipt",
       "Cancel Invoice Receipt",
       2697,
       11.041666666666666,
-      80141.71180555559
+      80141.71181
     ],
     [
       "Vendor creates invoice",
       "Create Purchase Order Item",
       3255,
       11.491666666666667,
-      76141.0923611111
+      76141.09236
     ],
     [
       "Change Quantity",
       "Vendor creates invoice",
       5994,
       6.340624999999999,
-      74069.09097222221
+      74069.09097
     ],
     [
       "Create Purchase Order Item",
       "Delete Purchase Order Item",
       6890,
       0.9475694444444445,
-      64225.679861111166
+      64225.67986
     ],
     [
       "Change Quantity",
       "Record Goods Receipt",
       9206,
       1.0239583333333333,
-      58550.94444444442
+      58550.94444
     ],
     [
       "Clear Invoice",
       "Clear Invoice",
       3213,
       7.072916666666667,
-      55010.612500000025
+      55010.6125
     ]
   ],
   "paths": [
@@ -1809,17 +1815,17 @@
       0
     ],
     [
-      "SRM: Ordered",
-      1628,
-      0,
-      0,
-      0
-    ],
-    [
       "SRM: Document Completed",
       1628,
       0,
       194,
+      0
+    ],
+    [
+      "SRM: Ordered",
+      1628,
+      0,
+      0,
       0
     ],
     [

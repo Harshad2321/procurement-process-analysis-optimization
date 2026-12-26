@@ -8,11 +8,14 @@ import os
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import BoundedSemaphore
 from urllib.parse import parse_qsl, urlsplit
 
 import duckdb
 
-db = duckdb.connect("data/mart.db", read_only=True, config={"threads": 4})
+ROOT = Path(__file__).resolve().parent.parent
+MART = Path(os.getenv("PROCUREMENT_MART", str(ROOT / "data/mart.db")))
+db = duckdb.connect(str(MART), read_only=True, config={"threads": 4})
 db.execute("set timezone='UTC'")
 dims = [
     "route",
@@ -42,6 +45,81 @@ flags = {
     "Multiple": "ni>1",
     "Blocked release": "releases>0",
 }
+ENDPOINTS = {"workload", "options", "trace", "summary", "edges", "cases", "group"}
+MAX_QUERY_CHARS = 4096
+MAX_OFFSET = 251734
+EXPECTED_COUNTS = (251734, 1595923)
+
+
+def validate_request(endpoint, raw):
+    """Reject ambiguous and excessive query parameters before using the cache."""
+    if endpoint not in ENDPOINTS:
+        raise ValueError("Unknown endpoint")
+    if len(raw) > MAX_QUERY_CHARS:
+        raise ValueError("Query too long")
+    pairs = parse_qsl(
+        raw,
+        keep_blank_values=True,
+        max_num_fields=30,
+        strict_parsing=True,
+        errors="strict",
+    )
+    if len({k for k, _ in pairs}) != len(pairs):
+        raise ValueError("Duplicate query parameter")
+    p = dict(pairs)
+    if any(not value.strip() for value in p.values()):
+        raise ValueError("Blank parameter")
+    for field in ("start", "end"):
+        if field in p and dt.date.fromisoformat(p[field]).isoformat() != p[field]:
+            raise ValueError("Use YYYY-MM-DD")
+    if "edge" in p and (p["edge"].count("|") != 1 or not all(p["edge"].split("|"))):
+        raise ValueError("Invalid edge")
+    if any(len(k) > 32 or len(v) > 200 for k, v in p.items()):
+        raise ValueError("Parameter too long")
+    if endpoint == "options":
+        if p:
+            raise ValueError("Options takes no filters")
+    elif endpoint == "trace":
+        if set(p) != {"case"}:
+            raise ValueError("Trace requires a single case identifier")
+    else:
+        allowed = set(dims) | {"start", "end", "flag", "q", "edge"}
+        if endpoint in {"cases", "group"}:
+            allowed |= {"offset", "sort", "dir"}
+        if endpoint == "group":
+            allowed |= {"group", "term"}
+            if p.get("group") not in dims:
+                raise ValueError("Invalid grouping")
+        if set(p) - allowed:
+            raise ValueError("Unsupported parameter")
+        if "dir" in p and p["dir"] not in {"asc", "desc"}:
+            raise ValueError("Invalid sort direction")
+        if "offset" in p and not (
+            p["offset"].isascii()
+            and p["offset"].isdigit()
+            and int(p["offset"]) <= MAX_OFFSET
+        ):
+            raise ValueError("Offset out of range")
+    return tuple(sorted(p.items()))
+
+
+def readiness():
+    c = db.cursor()
+    try:
+        counts = c.execute(
+            "select count(*), sum(n),(select count(*) from events) from cases"
+        ).fetchone()
+        return {
+            "status": "ready"
+            if counts[:2] == EXPECTED_COUNTS and counts[2] == counts[1]
+            else "not_ready",
+            "items": counts[0],
+            "events": counts[2],
+        }
+    finally:
+        c.close()
+
+
 metrics = """count(*) items,sum(n) events,count(days) cleared,median(days) p50,quantile_cont(days,.9) p90,
  count(hit) eligible,count(*) filter(where hit=0) misses,100*avg(hit) rate,countif(edits>0) amended,sum(touches) touches,
  countif(cancels>0) reversals,countif(control!='No sequence flag') flags,count(*) filter(where delta>1) gaps,
@@ -115,10 +193,22 @@ def query(endpoint, params):
         if endpoint == "trace":
             return rows(
                 c,
-                "select seq,ts,activity,usr,amount,gap,possible_copy,suspect from events where id=? order by ts,seq",
+                "select seq,strftime(ts,'%Y-%m-%dT%H:%M:%S.%fZ') as ts,activity,usr,amount,gap,possible_copy,suspect from events where id=? order by ts,seq",
                 [p["case"]],
             )
         where, args = filters(p)
+        if endpoint == "workload":
+            return rows(
+                c,
+                """select count(*) signatures, coalesce(sum(edits) filter(lines>1),0) shared
+             from (select doc, ts, usr, activity,count(*) edits,count(distinct id) as lines
+             from events join (select id,doc"""
+                + where
+                + """) selected using(id)
+             where amendment and usr like 'user%' and year(ts)=2018 and not possible_copy
+             group by doc,ts,usr,activity)""",
+                args,
+            )[0]
         if endpoint == "summary":
             extra = """,count(distinct doc) docs,count(distinct variant) paths,count(distinct vendor) vendors,
             sum(copies) copies,sum(ties) ties,sum(missing) missing,sum(unusual) unusual,sum(inversions) inversions,
@@ -158,7 +248,7 @@ def query(endpoint, params):
         else:
             raise ValueError()
         sort = p.get("sort", order)
-        if sort not in [
+        case_fields = [
             "id",
             "opened",
             "days",
@@ -166,6 +256,8 @@ def query(endpoint, params):
             "edits",
             "cancels",
             "delta",
+        ]
+        group_fields = [
             "label",
             "items",
             "events",
@@ -183,7 +275,8 @@ def query(endpoint, params):
             "units",
             "ir",
             "tested",
-        ]:
+        ]
+        if sort not in (case_fields if endpoint == "cases" else group_fields):
             raise ValueError()
         direction = "asc" if p.get("dir") == "asc" else "desc"
         if p.get("term") and endpoint == "group":
@@ -207,10 +300,61 @@ def query(endpoint, params):
         c.close()
 
 
+class ReviewServer(ThreadingHTTPServer):
+    """Bound concurrent readers and time spent waiting for a client."""
+
+    slots = BoundedSemaphore(8)
+
+    def process_request(self, request, client_address):
+        self.slots.acquire()
+        try:
+            request.settimeout(15)
+            super().process_request(request, client_address)
+        except Exception:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+
 class Handler(BaseHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        self.log_message("%s %s %s", self.command, self.path.partition("?")[0], code)
+
+    def send_payload(self, status, body, mime):
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+        )
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_json(self, status, data):
+        body = json.dumps(
+            data,
+            default=lambda x: float(x) if isinstance(x, decimal.Decimal) else str(x),
+        ).encode()
+        return self.send_payload(status, body, "application/json")
+
     def do_GET(self):
         u = urlsplit(self.path)
         try:
+            if u.path == "/healthz":
+                return self.send_json(200, {"status": "alive"})
+            if u.path == "/readyz":
+                state = readiness()
+                return self.send_json(200 if state["status"] == "ready" else 503, state)
             if u.path in [
                 "/",
                 "/ui.js",
@@ -226,37 +370,26 @@ class Handler(BaseHTTPRequestHandler):
                     "js": "application/javascript",
                     "json": "application/json",
                 }[file.split(".")[-1]]
-                body = Path("app", file).read_bytes()
+                body = (ROOT / "app" / file).read_bytes()
             elif u.path.startswith("/api/"):
-                data = query(
-                    u.path[5:], tuple(sorted(parse_qsl(u.query, max_num_fields=30)))
-                )
-                body = json.dumps(
-                    data,
-                    default=lambda x: (
-                        float(x) if isinstance(x, decimal.Decimal) else str(x)
-                    ),
-                ).encode()
-                mime = "application/json"
+                endpoint = u.path[5:]
+                if endpoint not in ENDPOINTS:
+                    return self.send_json(404, {"error": "Unknown endpoint"})
+                data = query(endpoint, validate_request(endpoint, u.query))
+                return self.send_json(200, data)
             else:
-                return self.send_error(404)
+                return self.send_json(404, {"error": "Not found"})
         except (KeyError, ValueError, OverflowError, duckdb.BinderException):
-            return self.send_error(400)
+            return self.send_json(400, {"error": "Invalid request"})
         except Exception:
             logging.getLogger(__name__).exception("request")
-            return self.send_error(500)
-        self.send_response(200)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header(
-            "Content-Security-Policy",
-            "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
-        )
-        self.end_headers()
-        self.wfile.write(body)
+            return self.send_json(
+                503 if u.path == "/readyz" else 500, {"error": "Service unavailable"}
+            )
+        self.send_payload(200, body, mime)
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(
+    ReviewServer(
         (os.getenv("BIND", "127.0.0.1"), int(os.getenv("PORT", "8079"))), Handler
     ).serve_forever()

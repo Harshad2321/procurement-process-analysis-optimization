@@ -16,14 +16,17 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements.txt playwright==1.66.1
-      - run: python scripts/fetch.py
-      - run: python scripts/ingest.py
-      - run: python scripts/build.py
-      - run: python scripts/evidence.py
-      - run: python tests/reconcile.py
-      - run: python -m unittest discover -s tests
-      - run: node tests/finance.js
+      - run: python scripts/review.py prepare
+      - run: python scripts/review.py verify --replay
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser.py
         env:
           CHANNEL: ''
+      - name: Exercise the local container
+        run: |
+          docker build -t procurement-review:ci .
+          id=$(docker run -d --rm --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --memory 2g --cpus 2 -p 127.0.0.1:18079:8079 procurement-review:ci)
+          trap 'docker stop "$id"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:18079/readyz
+          curl -fsS http://127.0.0.1:18079/healthz
+          curl -fsS http://127.0.0.1:18079/api/workload | python -c 'import json,sys; assert json.load(sys.stdin)["signatures"]==23383'
