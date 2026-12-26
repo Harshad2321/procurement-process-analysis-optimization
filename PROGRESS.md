@@ -8,7 +8,7 @@ Independent case study by Harshad Agrawal. Last full local review on 26 December
 - Loaded all 251,734 traces and 1,595,923 events. Built the DuckDB model, process variants, transition analysis, rule screens, repeated-invoice segmentation, concentration, window sensitivity and document-clustered comparisons.
 - Delivered 13 local workspaces, an interactive financial model, screenshots, two editable BPMN route diagrams, a steering report, implementation and operating guidance, data and KPI definitions, and interview materials.
 - Produced a 19-slide editable presentation with speaker notes and three native chart workbooks and a five-sheet formula workbook. Files and reproducibility instructions are linked from README.
-- Prepared a Docker build and manually triggered CI workflow definition. No automatic hosted runs, paid deployment or client rollout.
+- Pushed the reviewed project to the private GitHub repository. Provided a Docker build and a manual CI workflow definition. No automatic hosted runs, paid deployment or client rollout.
 
 ## Verified on this workstation
 
@@ -27,7 +27,7 @@ Independent case study by Harshad Agrawal. Last full local review on 26 December
 ## Decisions and remaining work
 
 - A fixed source supports complete refresh. Start at the README to rebuild. The app is read-only and intended for local use. The custom app and spreadsheet cover the analytical and scenario tasks without duplicating them in a PBIX. No prediction model was trained because a defensible late-payment target is absent.
-- Docker Desktop reported it could not start after a timeout and a build retry. Image build, container smoke test and remote CI remain unverified. Local Python operation and browser checks succeeded. When Docker is healthy run the README build and run commands, then compare /api/summary against reports/replay.json.
+- Docker Desktop recovered after an initial startup timeout. Built procurement-review:local and tested the HTTP service in a temporary read-only container. Root page, graph script and summary returned HTTP 200. Totals were 251,734 items, 84,176 outside 90 days and 214 value flags. Remote CI remains unexecuted by design.
 - For a new source version, review activity semantics, identifiers, censoring, route flags and amount logic. Update the checksum and regression fixtures deliberately. Regenerate the exhibits and review all editorial claims before distribution.
 - Future pilot work requires authorized current data, reasons, linked invoices and reversal IDs, terms and actual costs. Business UAT, authorization, adoption and realized benefits have not occurred. See docs/Operating-guide.md.
 
