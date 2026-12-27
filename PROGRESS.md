@@ -2,6 +2,15 @@
 
 Independent case study by Harshad Agrawal. Last full local verification on 27 December 2026. The project root is the working Git repository (`Harshad2321/procurement-process-analysis-optimization`, kept **public** per owner confirmation).
 
+## Final verification on 27 December 2026
+
+The original checkout and public GitHub main branch both contained `cb26e26` before the final documentation pass. The additional working folder had no Git metadata. File comparison preserved its request validation, readiness checks, portable runner, tests and reviewer instructions. The checked-in exhibits use the rebuilt snapshot. The second folder was left intact.
+
+- Ran `python scripts/review.py verify --replay --browser` in the isolated Python 3.12 environment against the rebuilt mart. Exit code 0. The source audit, 11 replay measures, 17 tests, Node finance checks and Edge journeys passed. Reviewed desktop and mobile renders of all 13 workspaces. CSV tests parsed the exported files and checked selection context, ledger IDs and scenario rows.
+- A clean Windows installation originally failed to serialize trace timestamps. The API now formats UTC directly. The mobile finance tables originally widened the page. They now scroll inside their containers. Regression checks covered trace retrieval, both workload assumptions, a 390 px viewport and retry after an interrupted request.
+- Rebuilt the image and checked the restricted container on loopback. Docker reported healthy, read-only and user 65534:65534. Liveness, readiness, summary, workload, item trace and UI script all returned HTTP 200. Stopped the temporary container. The native loopback dashboard returned HTTP 200 and the expected readiness totals.
+- Ruff and Python compilation passed. The [reviewer runbook](docs/Reviewer-runbook.md) covers startup, troubleshooting and recovery. The full rebuild reused the checksum-verified archive. This final run did not test a fresh network download or a hosted Linux workflow.
+
 ## Implemented
 
 - Reviewed the original challenge, official record, source semantics and prior analysis. Verified the pinned compressed archive (SHA-256) and expanded XES (MD5) against the catalog. Kept raw source data, staging, virtual environment, Node packages and local logs outside Git.
@@ -17,8 +26,8 @@ Independent case study by Harshad Agrawal. Last full local verification on 27 De
 |---|---|
 |Full rebuild|Reference 30.21 s extraction plus 5.30 s SQL. Latest repeat 21.63 s plus 4.35 s. Same SHA-256 (`af63bc687fc4152f2123b05c3af7772b37ef3fce2d3f67f812666c9e356baae7`), 251,734 items, 1,595,923 events and 160,706,560-byte mart. See `reports/reference-build.json` and `reports/benchmark.json`.|
 |Independent XML source audit|`tests/source_audit.py` matched 251,734 items, 76,349 documents, 1,595,923 events, 11,973 variants, 233,463 ties and 23,383 `(doc, ts, usr, activity)` edit groups directly against `data/source.xes`. See `reports/source-audit.json`.|
-|Independent event replay|`tests/reconcile.py` (Python, no SQL transformation reuse) matched all 12 measures in `reports/replay.json`, including 76.97-day cycle median, 84,176 misses, 679 sequence flags and 214 value gaps.|
-|Unit, integration, API and Office structure|17 tests passed under `unittest` in 1.825 s, covering invalid/duplicate parameters, empty cohorts, `/healthz`, `/readyz`, `/api/workload`, UTC trace timestamps, episode boundaries and Office structure.|
+|Independent event replay|`tests/reconcile.py` (Python, no SQL transformation reuse) matched all 11 measures in `reports/replay.json`, including 76.97-day cycle median, 84,176 misses, 679 sequence flags and 214 value gaps.|
+|Unit, integration, API and Office structure|17 tests passed under `unittest` in 1.834 s, covering invalid/duplicate parameters, empty cohorts, `/healthz`, `/readyz`, `/api/workload`, UTC trace timestamps, episode boundaries and Office structure.|
 |Financial validation|`node tests/finance.js` passed scenario, zero, break-even and timing checks. Cross-check of edit-level vs grouped workloads confirmed expected NPV −€18,096.39 (25% conversion) / +€826.42 (50%, payback year 4) vs grouped −€23,574.69 / −€10,130.19 (no payback). Trading products pilot: 7,633 edits (184.72 hrs, €1,616.29 gross cash/yr at 25%) vs 4,434 groups (107.30 hrs, €938.90/yr).|
 |Excel desktop|`scripts/office-check.ps1` read-only full recalculation reproduced Conservative −€53,219.23 (grouped −€53,219.23, `Beyond term`), Expected −€18,096.39 (grouped −€23,574.69, `Beyond term`) and Optimistic +€255,788.66 (grouped +€173,058.98, payback `1`). Forecast reconciliation check passed within 0.0001.|
 |PowerPoint desktop|`scripts/office-check.ps1` opened `reports/Steering-committee.pptx` read-only and exported all 19 slides (`data/page1.png`–`page19.png`) with zero `BoundHeight` text-overflow warnings. No live chart edit or master propagation trial.|
@@ -36,6 +45,19 @@ Independent case study by Harshad Agrawal. Last full local verification on 27 De
 - Future pilot work requires authorized current data, edit reasons, linked invoices and reversal IDs, contractual payment terms and actual costs. Business UAT, stakeholder authorization, live adoption and realized benefits have not occurred. See `docs/Operating-guide.md` and `docs/Reviewer-runbook.md`.
 
 ## Review conclusions
+
+|Review perspective|Decision and evidence|
+|---|---|
+|Management consultant|Separate terms review, amendment prevention and control checks. Each has a different owner, denominator and decision.|
+|Engagement partner|Ask for discovery and a costed trial. Require a decision on funding after the trial.|
+|Procurement specialist|Check receipt postings and reversal links before applying a rule. Sample both flagged and unflagged transactions.|
+|CFO|Challenge whether time saved removes a budgeted expense. Grouping raises modeled break-even conversion from 48.9% to 68.8%.|
+|Software engineer|Retain one read-only service. Bound requests and readers, test health and keep the demo on loopback.|
+|Data engineer|Verify the raw XML independently of the landing parser and preserve ties and source positions.|
+|Business analyst|Link six objectives to requirements, accountable owners and nine proposed acceptance scenarios. ERP overrides remain a design proposal.|
+|QA engineer|Reproduce failures on a clean environment, then test recovery, exports and mobile navigation in a browser.|
+|Recruiter|Lead with a four-minute decision demonstration. Separate tested deliverables from projected benefits and employment.|
+
 
 **Partner.** The expected case does not support capital approval, and the grouped-workload test reinforces starting with low-cost discovery rather than purchasing automation. Lead with what could change that decision.
 

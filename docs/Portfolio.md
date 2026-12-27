@@ -46,17 +46,15 @@ For an offline interview, use slides 7, 12, 16 and 19 and change Summary C5 in E
 
 ## Interview preparation
 
-- Reconstructed 11,973 procurement paths across 251,734 order items by building a Python and DuckDB pipeline that reconciled all 1,595,923 BPI Challenge events.
-- Identified a review population of 214 amount discrepancies across 151,621 simple matches by applying route-specific rules and independently replaying item histories.
-- Quantified a 48.9% break-even cash conversion threshold in an illustrative four-year automation case by linking 32,911 observed change events to an Excel model and testing three scenarios.
-
-Use the independent projects section. Keep the simulation qualifier and separate this project from employment.
-
-## Interview preparation
-
 **How does this complement your background?** My B.Tech studies at Symbiosis Institute of Technology, Pune, focus on AI and machine learning. At Akiyam Solutions I contributed to backend development, APIs, messaging and testing. Research work at the Symbiosis Centre for Applied AI informs how I question evidence. Here I used those skills to frame an investment decision, write requirements and design a controlled rollout. No employer sponsored this case.
 
-**What would you demonstrate in three minutes?** Start at Overview. Pin the baseline and select Labels. Show how a large absolute count differs from the rate among eligible items. Reset and inspect Controls. Show one item and distinguish missing postings from confirmed exceptions. Open Business case, raise expected conversion from 25% to 50%, then ask Finance which budget would fall.
+**Why does 50% conversion fail under grouping?** At eight minutes per unit the difference between 32,911 edits and 23,383 groups removes about 231 modeled hours a year after applying the same eligibility, adoption, avoidance and confidence rates. Fixed costs stay the same. I would sample actual changes, identify the action that generated each group and measure setup time separately from incremental line time.
+
+**How would you know whether training alone worked?** Give both arms the same training and introduce prompts to one arm. Compare changes in preventable edits per 100 items across arms, preserving original assignments and clustering by team. That estimates the incremental contribution of prompts. To isolate training itself I would need an additional comparison, such as teams scheduled for later training.
+
+**What if a buyer disputes a flag?** Preserve the original trace and ask for the posting, reversal and approval references. An AP reviewer records the explanation and a controller closes suspected errors. Repeated legitimate exceptions trigger a rule review and a replay on previously adjudicated cases before release.
+
+**Why check the database after the server starts?** A process can respond while serving an incomplete snapshot. Readiness compares actual event and case counts with the pinned release and the case rollup. A bad transformation can preserve counts, so I also compare raw fields and independently replay the decision rules.
 
 **What was the original research question?** The organizers wanted models covering the different routes, throughput with receipts matched to invoices and a way to find exceptional documents. The consulting question adds whether intervention is justified.
 
